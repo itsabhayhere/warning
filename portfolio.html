@@ -1,0 +1,407 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Portfolio & Assets | StackMarket</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+</head>
+<body>
+
+  <!-- Top Streaming Ticker -->
+  <div class="market-ticker-wrap">
+    <div class="ticker-status-badge"><span class="pulse-dot"></span> LIVE</div>
+    <div class="ticker-content" id="tickerScrollContent"></div>
+  </div>
+
+  <!-- Main Navigation Header -->
+  <header class="main-header">
+    <div style="display: flex; align-items: center; gap: 32px;">
+      <a href="index.html" class="brand-logo">
+        <div class="brand-icon">📈</div>
+        <div>Stack<span>Market</span></div>
+      </a>
+      <nav>
+        <ul class="nav-links">
+          <li><a href="index.html#dashboard" class="nav-link">Dashboard</a></li>
+          <li><a href="index.html#markets" class="nav-link">Markets</a></li>
+          <li><a href="index.html#terminal" class="nav-link">Terminal</a></li>
+          <li><a href="index.html#portfolio" class="nav-link active">Portfolio</a></li>
+          <li><a href="index.html#news" class="nav-link">News & Learn</a></li>
+        </ul>
+      </nav>
+    </div>
+
+    <div class="header-right">
+      <div class="search-box-wrap">
+        <span class="search-icon-pos">🔍</span>
+        <input type="text" id="globalSearchInput" class="search-input" placeholder="Search NVDA, AAPL, BTC...">
+      </div>
+      <button class="theme-toggle-btn" id="themeToggleBtn" title="Toggle Theme">☀️</button>
+      <div class="user-wallet-pill">
+        <span style="color: var(--text-muted); font-size: 11px;">BUYING POWER:</span>
+        <span class="wallet-amount" id="headerWalletBalance">$50,000.00</span>
+      </div>
+      <a href="trade.html" class="btn-header-cta">+ Trade Now</a>
+    </div>
+  </header>
+
+  <!-- Page Content -->
+  <main class="container">
+    <div class="page-header" style="display: flex; justify-content: space-between; align-items: flex-end; flex-wrap: wrap; gap: 16px;">
+      <div>
+        <h1 class="page-title">Investment Portfolio & Holdings</h1>
+        <p class="page-subtitle">Track your unrealized equity, asset diversification, and active paper trading performance.</p>
+      </div>
+      <div style="display: flex; gap: 10px;">
+        <button class="btn-action-sm" onclick="depositFunds(10000)">+ Deposit $10k Virtual Cash</button>
+        <button class="btn-action-sm" onclick="resetPortfolio()" style="color: #ff4d4f;">Reset Demo</button>
+      </div>
+    </div>
+
+    <!-- Portfolio KPI Metrics -->
+    <div class="grid-4" style="margin-bottom: 24px;">
+      <div class="stats-summary-card">
+        <span class="stats-card-label">Total Portfolio Equity</span>
+        <div class="stats-card-val" id="portfolioTotalValue">$0.00</div>
+        <div class="stats-card-sub" style="color: var(--text-muted);">Invested Assets + Cash</div>
+      </div>
+
+      <div class="stats-summary-card">
+        <span class="stats-card-label">Unrealized Total P&L</span>
+        <div class="stats-card-val" id="portfolioTotalPL" style="color: #00d09c;">+$0.00</div>
+        <div class="stats-card-sub trend-up" id="portfolioTotalPLPercent">+0.00% all-time</div>
+      </div>
+
+      <div class="stats-summary-card">
+        <span class="stats-card-label">Available Cash (Buying Power)</span>
+        <div class="stats-card-val" id="portfolioCashBalance">$50,000.00</div>
+        <div class="stats-card-sub" style="color: #00d09c;">100% Liquid</div>
+      </div>
+
+      <div class="stats-summary-card">
+        <span class="stats-card-label">Active Positions</span>
+        <div class="stats-card-val" id="portfolioActiveCount">4</div>
+        <div class="stats-card-sub" style="color: var(--text-muted);">Diversified across 3 sectors</div>
+      </div>
+    </div>
+
+    <!-- Middle Section: Allocation Donut & Portfolio Summary -->
+    <div class="grid-2" style="margin-bottom: 28px;">
+      
+      <!-- Asset Allocation Donut -->
+      <div class="stock-card">
+        <div class="card-title-row">
+          <h3 class="card-title">🥧 Asset Allocation Breakdown</h3>
+          <span style="font-size: 12px; color: var(--text-muted);">Current Weightings</span>
+        </div>
+        <div style="height: 280px; position: relative;">
+          <canvas id="portfolioAllocationChart"></canvas>
+        </div>
+      </div>
+
+      <!-- Quick Stats & Performance Health -->
+      <div class="stock-card">
+        <div class="card-title-row">
+          <h3 class="card-title">📈 Risk & Diversification Score</h3>
+        </div>
+        <div style="display: flex; flex-direction: column; gap: 16px;">
+          <div>
+            <div style="display: flex; justify-content: space-between; font-size: 13px; margin-bottom: 6px;">
+              <span>Portfolio Beta (Market Correlation)</span>
+              <span class="font-mono" style="font-weight: 700; color: #0ea5e9;">1.14 (Moderate Aggressive)</span>
+            </div>
+            <div style="height: 6px; background: var(--bg-secondary); border-radius: 4px; overflow: hidden;">
+              <div style="width: 58%; height: 100%; background: #0ea5e9;"></div>
+            </div>
+          </div>
+
+          <div>
+            <div style="display: flex; justify-content: space-between; font-size: 13px; margin-bottom: 6px;">
+              <span>Sharpe Ratio</span>
+              <span class="font-mono" style="font-weight: 700; color: #00d09c;">2.41 (Excellent Risk-Adjusted)</span>
+            </div>
+            <div style="height: 6px; background: var(--bg-secondary); border-radius: 4px; overflow: hidden;">
+              <div style="width: 78%; height: 100%; background: #00d09c;"></div>
+            </div>
+          </div>
+
+          <div style="background: var(--bg-secondary); padding: 16px; border-radius: 8px; margin-top: 10px;">
+            <h4 style="font-size: 14px; font-weight: 700; margin-bottom: 6px;">💡 Optimization Insight</h4>
+            <p style="font-size: 13px; color: var(--text-secondary); line-height: 1.5;">
+              Your portfolio is weighted towards large-cap technology. Adding 10-15% allocation in commodities (GLD) or defensive dividend stocks can lower overall volatility during interest rate updates.
+            </p>
+          </div>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- Active Holdings Table -->
+    <div class="stock-card" style="margin-bottom: 28px; padding: 0; overflow: hidden;">
+      <div style="padding: 18px 20px; border-bottom: 1px solid var(--border-color); display: flex; justify-content: space-between; align-items: center;">
+        <h3 class="card-title">💼 Active Positions</h3>
+        <span style="font-size: 12px; color: var(--text-muted);">Real-time Mark-to-Market</span>
+      </div>
+
+      <div class="table-responsive">
+        <table class="stock-table">
+          <thead>
+            <tr>
+              <th>Symbol / Asset</th>
+              <th>Shares</th>
+              <th>Avg Buy Price</th>
+              <th>Current Price</th>
+              <th>Current Value</th>
+              <th>Unrealized P&L</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody id="portfolioHoldingsTable">
+            <!-- Populated dynamically -->
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- Watchlist Table -->
+    <div class="stock-card" style="padding: 0; overflow: hidden;">
+      <div style="padding: 18px 20px; border-bottom: 1px solid var(--border-color); display: flex; justify-content: space-between; align-items: center;">
+        <h3 class="card-title">⭐ Pinned Watchlist</h3>
+        <a href="markets.html" style="font-size: 13px; color: var(--accent-cyan); font-weight: 600;">Add More Symbols ➔</a>
+      </div>
+
+      <div class="table-responsive">
+        <table class="stock-table">
+          <thead>
+            <tr>
+              <th>Asset</th>
+              <th>Current Price</th>
+              <th>Daily Change</th>
+              <th>52W Range</th>
+              <th>Action</th>
+            </tr>
+          </thead>
+          <tbody id="portfolioWatchlistTable">
+            <!-- Populated dynamically -->
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+  </main>
+
+  <!-- Footer -->
+  <footer class="main-footer">
+    <div class="footer-top-grid">
+      <div class="footer-brand">
+        <div class="brand-logo">
+          <div class="brand-icon">📈</div>
+          <div>Stack<span>Market</span></div>
+        </div>
+        <p>Institutional-grade market intelligence, advanced interactive charting, and real-time execution engine built for modern investors.</p>
+      </div>
+
+      <div class="footer-col">
+        <h4>Navigation</h4>
+        <ul class="footer-links">
+          <li><a href="index.html">Dashboard</a></li>
+          <li><a href="markets.html">Market Screener</a></li>
+          <li><a href="trade.html">Trading Terminal</a></li>
+          <li><a href="portfolio.html">Portfolio & Holdings</a></li>
+          <li><a href="news.html">News & Academy</a></li>
+        </ul>
+      </div>
+
+      <div class="footer-col">
+        <h4>Account Tools</h4>
+        <ul class="footer-links">
+          <li><a href="javascript:void(0)" onclick="depositFunds(10000)">Deposit Virtual Funds</a></li>
+          <li><a href="trade.html">Execute New Order</a></li>
+        </ul>
+      </div>
+
+      <div class="footer-col">
+        <h4>Regulatory Notice</h4>
+        <p style="font-size: 12px; line-height: 1.5; color: var(--text-muted);">
+          Virtual trading environment for educational analysis. No real currency is at risk.
+        </p>
+      </div>
+    </div>
+
+    <div class="footer-bottom">
+      <div>© 2026 StackMarket Technologies LLC. All rights reserved.</div>
+      <div>Latency: <strong style="font-family: monospace;">18ms</strong></div>
+    </div>
+  </footer>
+
+  <script src="js/data.js"></script>
+  <script src="js/charts.js"></script>
+  <script src="js/main.js"></script>
+  <script>
+    function renderPortfolioView() {
+      const holdings = marketStore.getHoldings();
+      const cash = marketStore.getBalance();
+
+      let totalHoldingsVal = 0;
+      let totalCostBasis = 0;
+
+      const holdingsTbody = document.getElementById("portfolioHoldingsTable");
+      
+      if (holdings.length === 0) {
+        holdingsTbody.innerHTML = `<tr><td colspan="7" style="text-align: center; padding: 32px; color: var(--text-muted);">No open positions. Use the Terminal to purchase shares!</td></tr>`;
+      } else {
+        holdingsTbody.innerHTML = holdings.map(h => {
+          const stock = MARKET_STOCKS.find(s => s.symbol === h.symbol) || { price: h.avgPrice, name: h.symbol, change: 0 };
+          const positionVal = h.shares * stock.price;
+          const cost = h.shares * h.avgPrice;
+          const pl = positionVal - cost;
+          const plPercent = cost > 0 ? (pl / cost) * 100 : 0;
+          const isUp = pl >= 0;
+
+          totalHoldingsVal += positionVal;
+          totalCostBasis += cost;
+
+          return `
+            <tr>
+              <td>
+                <div class="stock-asset-cell">
+                  <div>
+                    <span class="symbol-badge">${h.symbol}</span>
+                    <span class="company-subname">${stock.name}</span>
+                  </div>
+                </div>
+              </td>
+              <td style="font-family: monospace; font-weight: 600;">${h.shares}</td>
+              <td style="font-family: monospace; color: var(--text-secondary);">$${h.avgPrice.toFixed(2)}</td>
+              <td style="font-family: monospace; font-weight: 700;" data-symbol-price="${h.symbol}">$${stock.price.toFixed(2)}</td>
+              <td style="font-family: monospace; font-weight: 700;">$${positionVal.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</td>
+              <td>
+                <span class="badge-trend ${isUp ? 'badge-up' : 'badge-down'}">
+                  ${isUp ? '▲ +$' : '▼ -$'}${Math.abs(pl).toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })} (${plPercent.toFixed(2)}%)
+                </span>
+              </td>
+              <td>
+                <div style="display: flex; gap: 6px;">
+                  <a href="trade.html?symbol=${h.symbol}" class="btn-action-sm btn-action-trade">Trade</a>
+                  <button class="btn-action-sm" onclick="quickSellPosition('${h.symbol}', ${h.shares})">Sell All</button>
+                </div>
+              </td>
+            </tr>
+          `;
+        }).join("");
+      }
+
+      // Update KPIs
+      const totalEquity = totalHoldingsVal + cash;
+      const netPL = totalHoldingsVal - totalCostBasis;
+      const netPLPercent = totalCostBasis > 0 ? (netPL / totalCostBasis) * 100 : 0;
+
+      document.getElementById("portfolioTotalValue").textContent = `$${totalEquity.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+      document.getElementById("portfolioCashBalance").textContent = `$${cash.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+      document.getElementById("portfolioActiveCount").textContent = holdings.length;
+
+      const plEl = document.getElementById("portfolioTotalPL");
+      const plPercEl = document.getElementById("portfolioTotalPLPercent");
+      const isPositive = netPL >= 0;
+
+      plEl.style.color = isPositive ? "#00d09c" : "#ff4d4f";
+      plEl.textContent = `${isPositive ? '+' : '-'}$${Math.abs(netPL).toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+      plPercEl.className = `stats-card-sub ${isPositive ? 'trend-up' : 'trend-down'}`;
+      plPercEl.textContent = `${isPositive ? '▲ +' : '▼ -'}${Math.abs(netPLPercent).toFixed(2)}% all-time`;
+
+      // Render Donut
+      renderPortfolioDonut("portfolioAllocationChart", holdings);
+
+      // Render Watchlist
+      renderWatchlist();
+    }
+
+    function renderWatchlist() {
+      const watchlist = marketStore.getWatchlist();
+      const tbody = document.getElementById("portfolioWatchlistTable");
+      if (!tbody) return;
+
+      if (watchlist.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="5" style="text-align: center; padding: 24px; color: var(--text-muted);">Your watchlist is currently empty. Star assets on the Markets page to add them here!</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = watchlist.map(sym => {
+        const stock = MARKET_STOCKS.find(s => s.symbol === sym);
+        if (!stock) return '';
+        const isUp = stock.change >= 0;
+
+        return `
+          <tr>
+            <td>
+              <div class="stock-asset-cell">
+                <div>
+                  <span class="symbol-badge">${stock.symbol}</span>
+                  <span class="company-subname">${stock.name}</span>
+                </div>
+              </div>
+            </td>
+            <td style="font-family: monospace; font-weight: 700;">$${stock.price.toFixed(2)}</td>
+            <td>
+              <span class="badge-trend ${isUp ? 'badge-up' : 'badge-down'}">
+                ${isUp ? '▲ +' : '▼ '}${stock.changePercent}%
+              </span>
+            </td>
+            <td style="color: var(--text-muted); font-size: 12px;">$${stock.low52} - $${stock.high52}</td>
+            <td>
+              <div style="display: flex; gap: 6px;">
+                <a href="trade.html?symbol=${stock.symbol}" class="btn-action-sm btn-action-trade">Trade</a>
+                <button class="btn-action-sm" onclick="removeWatch('${stock.symbol}')">Remove</button>
+              </div>
+            </td>
+          </tr>
+        `;
+      }).join("");
+    }
+
+    function removeWatch(symbol) {
+      marketStore.toggleWatchlist(symbol);
+      showToast(`Removed ${symbol} from watchlist`);
+      renderWatchlist();
+    }
+
+    function quickSellPosition(symbol, shares) {
+      const stock = MARKET_STOCKS.find(s => s.symbol === symbol);
+      if (!stock) return;
+      const res = marketStore.executeTrade(symbol, "SELL", shares, stock.price);
+      if (res.success) {
+        showToast(res.message, "success");
+        renderPortfolioView();
+      }
+    }
+
+    function depositFunds(amount) {
+      const cur = marketStore.getBalance();
+      marketStore.setBalance(cur + amount);
+      showToast(`Deposited $${amount.toLocaleString()} in simulated funds!`, "success");
+      renderPortfolioView();
+    }
+
+    function resetPortfolio() {
+      if (confirm("Reset paper trading portfolio and restore $50,000 cash balance?")) {
+        localStorage.removeItem("stackmarket_portfolio");
+        localStorage.removeItem("stackmarket_balance");
+        localStorage.removeItem("stackmarket_trades");
+        marketStore.init();
+        showToast("Portfolio reset to default state", "info");
+        renderPortfolioView();
+      }
+    }
+
+    document.addEventListener("DOMContentLoaded", () => {
+      renderPortfolioView();
+      window.addEventListener("stackmarket:state_change", renderPortfolioView);
+    });
+  </script>
+</body>
+</html>

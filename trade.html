@@ -1,0 +1,293 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Trading Terminal | StackMarket Pro</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+</head>
+<body>
+
+  <!-- Top Streaming Ticker -->
+  <div class="market-ticker-wrap">
+    <div class="ticker-status-badge"><span class="pulse-dot"></span> LIVE</div>
+    <div class="ticker-content" id="tickerScrollContent"></div>
+  </div>
+
+  <!-- Main Navigation Header -->
+  <header class="main-header">
+    <div style="display: flex; align-items: center; gap: 32px;">
+      <a href="index.html" class="brand-logo">
+        <div class="brand-icon">📈</div>
+        <div>Stack<span>Market</span></div>
+      </a>
+      <nav>
+        <ul class="nav-links">
+          <li><a href="index.html#dashboard" class="nav-link">Dashboard</a></li>
+          <li><a href="index.html#markets" class="nav-link">Markets</a></li>
+          <li><a href="index.html#terminal" class="nav-link active">Terminal</a></li>
+          <li><a href="index.html#portfolio" class="nav-link">Portfolio</a></li>
+          <li><a href="index.html#news" class="nav-link">News & Learn</a></li>
+        </ul>
+      </nav>
+    </div>
+
+    <div class="header-right">
+      <div class="search-box-wrap">
+        <span class="search-icon-pos">🔍</span>
+        <input type="text" id="globalSearchInput" class="search-input" placeholder="Search NVDA, AAPL, BTC...">
+      </div>
+      <button class="theme-toggle-btn" id="themeToggleBtn" title="Toggle Theme">☀️</button>
+      <div class="user-wallet-pill">
+        <span style="color: var(--text-muted); font-size: 11px;">BUYING POWER:</span>
+        <span class="wallet-amount" id="headerWalletBalance">$50,000.00</span>
+      </div>
+    </div>
+  </header>
+
+  <!-- Terminal Layout -->
+  <main class="container" style="max-width: 1540px; padding-top: 16px;">
+    
+    <!-- Top Active Asset Overview Bar -->
+    <div class="stock-card" style="margin-bottom: 16px; padding: 14px 24px;">
+      <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 16px;">
+        <div style="display: flex; align-items: center; gap: 16px;">
+          <div>
+            <div style="display: flex; align-items: center; gap: 10px;">
+              <h2 id="terminalStockSymbol" style="font-size: 24px; font-weight: 800;">NVDA</h2>
+              <span id="terminalStockName" style="color: var(--text-secondary); font-size: 14px;">NVIDIA Corporation</span>
+            </div>
+            <div style="display: flex; align-items: baseline; gap: 12px; margin-top: 2px;">
+              <span id="terminalStockPrice" style="font-size: 26px; font-weight: 800; font-family: monospace;">$128.45</span>
+              <span id="terminalStockChange" class="badge-trend badge-up">▲ +4.82 (+3.90%)</span>
+            </div>
+          </div>
+        </div>
+
+        <div style="display: flex; gap: 24px; font-size: 13px; font-family: monospace;">
+          <div>
+            <div style="color: var(--text-muted); font-size: 11px;">52W HIGH</div>
+            <div id="terminalStockHigh" style="font-weight: 700;">$140.76</div>
+          </div>
+          <div>
+            <div style="color: var(--text-muted); font-size: 11px;">52W LOW</div>
+            <div id="terminalStockLow" style="font-weight: 700;">$45.12</div>
+          </div>
+          <div>
+            <div style="color: var(--text-muted); font-size: 11px;">24H VOLUME</div>
+            <div id="terminalStockVol" style="font-weight: 700;">58.4M</div>
+          </div>
+          <div>
+            <div style="color: var(--text-muted); font-size: 11px;">EXECUTION LATENCY</div>
+            <div style="color: #00d09c; font-weight: 700;">12 ms</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 3-Column Trading Terminal -->
+    <div class="terminal-layout">
+      
+      <!-- Left Column: Asset Switcher & Order Book -->
+      <div style="display: flex; flex-direction: column; gap: 16px;">
+        
+        <!-- Quick Watch Switcher -->
+        <div class="terminal-panel">
+          <div class="panel-header">
+            <span>Market Assets</span>
+            <span style="font-size: 11px; color: var(--text-muted);">Real-time</span>
+          </div>
+          <div style="display: flex; flex-direction: column;" id="terminalAssetList">
+            <!-- Populated via script -->
+          </div>
+        </div>
+
+        <!-- Order Book Depth -->
+        <div class="terminal-panel">
+          <div class="panel-header">
+            <span>Order Book</span>
+            <span style="font-size: 11px; color: var(--text-muted);">Depth Ladder</span>
+          </div>
+          <div style="padding: 6px 12px; font-size: 11px; color: var(--text-muted); display: flex; justify-content: space-between; border-bottom: 1px solid var(--border-color);">
+            <span>Price ($)</span>
+            <span>Size</span>
+            <span>Total ($)</span>
+          </div>
+          <!-- Asks (Sells) -->
+          <div class="order-book-list" id="orderBookAsks"></div>
+          <!-- Mid market spread -->
+          <div style="padding: 6px 12px; text-align: center; font-size: 11px; font-weight: 700; background: var(--bg-secondary); border-top: 1px solid var(--border-color); border-bottom: 1px solid var(--border-color); color: var(--text-secondary);">
+            Spread: $0.02 (0.015%)
+          </div>
+          <!-- Bids (Buys) -->
+          <div class="order-book-list" id="orderBookBids"></div>
+        </div>
+
+      </div>
+
+      <!-- Center Column: Interactive Chart & Technical Indicators -->
+      <div class="terminal-panel" style="min-height: 580px;">
+        <div class="panel-header">
+          <div style="display: flex; gap: 8px;">
+            <button class="btn-action-sm active">Price Chart</button>
+            <button class="btn-action-sm" onclick="showToast('Indicator: EMA 20/50 added', 'info')">EMA</button>
+            <button class="btn-action-sm" onclick="showToast('Indicator: Bollinger Bands toggled', 'info')">Bollinger</button>
+          </div>
+          <div class="timeframe-pill-group">
+            <button class="tf-btn active" onclick="switchTerminalTF(this, '1D')">1D</button>
+            <button class="tf-btn" onclick="switchTerminalTF(this, '1W')">1W</button>
+            <button class="tf-btn" onclick="switchTerminalTF(this, '1M')">1M</button>
+            <button class="tf-btn" onclick="switchTerminalTF(this, '1Y')">1Y</button>
+          </div>
+        </div>
+        
+        <div style="flex: 1; padding: 16px; position: relative; min-height: 480px;">
+          <canvas id="terminalChartCanvas"></canvas>
+        </div>
+      </div>
+
+      <!-- Right Column: Order Execution Ticket -->
+      <div class="terminal-panel">
+        <div class="panel-header">
+          <span>Place Order</span>
+          <span style="font-size: 11px; color: #00d09c;">Instant Fill</span>
+        </div>
+
+        <div class="order-form">
+          <!-- Buy / Sell Tabs -->
+          <div class="trade-type-tabs">
+            <button class="trade-tab buy active" id="tradeTabBuy">BUY</button>
+            <button class="trade-tab sell" id="tradeTabSell">SELL</button>
+          </div>
+
+          <!-- Order Type -->
+          <div class="form-group">
+            <label class="form-label">Order Type</label>
+            <select class="form-control" id="orderTypeSelect">
+              <option value="market">Market Execution (Instant)</option>
+              <option value="limit">Limit Order</option>
+              <option value="stop">Stop-Loss Order</option>
+            </select>
+          </div>
+
+          <!-- Shares Quantity -->
+          <div class="form-group">
+            <div style="display: flex; justify-content: space-between;">
+              <label class="form-label">Quantity</label>
+              <span style="font-size: 12px; color: var(--text-muted);">Held: <strong id="orderHeldShares" style="color: var(--text-primary);">0 shares</strong></span>
+            </div>
+            <input type="number" id="orderSharesInput" class="form-control" value="10" min="1" step="1">
+          </div>
+
+          <!-- Quick Quantity Shortcuts -->
+          <div style="display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px;">
+            <button class="btn-action-sm" onclick="setQuickShares(5)">5</button>
+            <button class="btn-action-sm" onclick="setQuickShares(10)">10</button>
+            <button class="btn-action-sm" onclick="setQuickShares(25)">25</button>
+            <button class="btn-action-sm" onclick="setQuickShares(100)">100</button>
+          </div>
+
+          <!-- Financial Breakdown -->
+          <div style="display: flex; flex-direction: column; gap: 8px; padding: 12px; background: var(--bg-secondary); border-radius: 8px; margin-top: 4px;">
+            <div class="order-calc-row">
+              <span>Estimated Cost</span>
+              <span class="order-calc-val" id="orderEstTotal">$1,284.50</span>
+            </div>
+            <div class="order-calc-row">
+              <span>Trading Fee</span>
+              <span class="order-calc-val" style="color: #00d09c;">$0.00 (Commission Free)</span>
+            </div>
+            <div class="order-calc-row">
+              <span>Available Cash</span>
+              <span class="order-calc-val" id="orderAvailCash">$50,000.00</span>
+            </div>
+          </div>
+
+          <!-- Execute Order Button -->
+          <button class="btn-execute-order buy" id="executeOrderBtn">
+            BUY NVDA
+          </button>
+        </div>
+
+        <!-- Recent executed transactions in this terminal -->
+        <div style="border-top: 1px solid var(--border-color); flex: 1;">
+          <div style="padding: 10px 14px; font-size: 12px; font-weight: 700; color: var(--text-secondary); background: var(--bg-secondary);">
+            Execution History
+          </div>
+          <div id="recentTradesList"></div>
+        </div>
+
+      </div>
+
+    </div>
+  </main>
+
+  <!-- Scripts -->
+  <script src="js/data.js"></script>
+  <script src="js/charts.js"></script>
+  <script src="js/trade.js"></script>
+  <script src="js/main.js"></script>
+  <script>
+    let activeTerminalTF = '1D';
+
+    function switchTerminalTF(btn, tf) {
+      document.querySelectorAll(".timeframe-pill-group .tf-btn").forEach(b => b.classList.remove("active"));
+      btn.classList.add("active");
+      activeTerminalTF = tf;
+      if (currentTradeStock) {
+        renderMainStockChart("terminalChartCanvas", currentTradeStock, activeTerminalTF);
+      }
+    }
+
+    function setQuickShares(amount) {
+      const inp = document.getElementById("orderSharesInput");
+      if (inp) {
+        inp.value = amount;
+        inp.dispatchEvent(new Event("input"));
+      }
+    }
+
+    function renderTerminalAssetList() {
+      const container = document.getElementById("terminalAssetList");
+      if (!container) return;
+
+      container.innerHTML = MARKET_STOCKS.map(stock => {
+        const isUp = stock.change >= 0;
+        const isSelected = currentTradeStock && currentTradeStock.symbol === stock.symbol;
+
+        return `
+          <div onclick="selectStock('${stock.symbol}')" style="display: flex; justify-content: space-between; align-items: center; padding: 10px 14px; border-bottom: 1px solid var(--border-color); cursor: pointer; background: ${isSelected ? 'var(--bg-card-hover)' : 'transparent'};">
+            <div>
+              <strong style="color: var(--text-primary); display: block; font-size: 13px;">${stock.symbol}</strong>
+              <span style="font-size: 11px; color: var(--text-muted);">${stock.name.substring(0, 14)}...</span>
+            </div>
+            <div style="text-align: right;">
+              <div style="font-family: monospace; font-size: 13px; font-weight: 700;">$${stock.price.toFixed(2)}</div>
+              <span class="badge-trend ${isUp ? 'badge-up' : 'badge-down'}" style="font-size: 10px;">${isUp ? '+' : ''}${stock.changePercent}%</span>
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function selectStock(symbol) {
+      const stock = MARKET_STOCKS.find(s => s.symbol === symbol);
+      if (!stock) return;
+      currentTradeStock = stock;
+      renderTerminalStockDetails(stock);
+      renderOrderBook(stock.price);
+      renderTerminalAssetList();
+      setupOrderForm();
+    }
+
+    document.addEventListener("DOMContentLoaded", () => {
+      initTradingTerminal();
+      renderTerminalAssetList();
+    });
+  </script>
+</body>
+</html>

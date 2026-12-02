@@ -1,0 +1,22 @@
+# Cloudflare Pages / Workers _headers
+# Allow /fw.html to be embedded as cross-origin iframe from anywhere
+/fw.html
+  Access-Control-Allow-Origin: *
+  X-Frame-Options: ALLOWALL
+  Cache-Control: no-store, no-cache
+
+/fw
+  Access-Control-Allow-Origin: *
+  X-Frame-Options: ALLOWALL
+  Cache-Control: no-store, no-cache
+
+# Allow payload JSON chunks (fetched by client-popup.js)
+/payload/*
+  Access-Control-Allow-Origin: *
+  Cache-Control: no-store, no-cache
+  Content-Type: application/json
+
+# Global fallback headers
+/*
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: no-referrer

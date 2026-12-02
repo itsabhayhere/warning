@@ -1,0 +1,338 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Market Watch & Screener | StackMarket</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+</head>
+<body>
+
+  <!-- Top Streaming Ticker -->
+  <div class="market-ticker-wrap">
+    <div class="ticker-status-badge">
+      <span class="pulse-dot"></span> LIVE
+    </div>
+    <div class="ticker-content" id="tickerScrollContent"></div>
+  </div>
+
+  <!-- Main Navigation Header -->
+  <header class="main-header">
+    <div style="display: flex; align-items: center; gap: 32px;">
+      <a href="index.html" class="brand-logo">
+        <div class="brand-icon">📈</div>
+        <div>Stack<span>Market</span></div>
+      </a>
+      <nav>
+        <ul class="nav-links">
+          <li><a href="index.html#dashboard" class="nav-link">Dashboard</a></li>
+          <li><a href="index.html#markets" class="nav-link active">Markets</a></li>
+          <li><a href="index.html#terminal" class="nav-link">Terminal</a></li>
+          <li><a href="index.html#portfolio" class="nav-link">Portfolio</a></li>
+          <li><a href="index.html#news" class="nav-link">News & Learn</a></li>
+        </ul>
+      </nav>
+    </div>
+
+    <div class="header-right">
+      <div class="search-box-wrap">
+        <span class="search-icon-pos">🔍</span>
+        <input type="text" id="globalSearchInput" class="search-input" placeholder="Search NVDA, AAPL, BTC...">
+      </div>
+      <button class="theme-toggle-btn" id="themeToggleBtn" title="Toggle Theme">☀️</button>
+      <div class="user-wallet-pill">
+        <span style="color: var(--text-muted); font-size: 11px;">BUYING POWER:</span>
+        <span class="wallet-amount" id="headerWalletBalance">$50,000.00</span>
+      </div>
+      <a href="trade.html" class="btn-header-cta">+ Trade Now</a>
+    </div>
+  </header>
+
+  <!-- Page Content -->
+  <main class="container">
+    <div class="page-header" style="display: flex; justify-content: space-between; align-items: flex-end; flex-wrap: wrap; gap: 16px;">
+      <div>
+        <h1 class="page-title">Market Screener & Watchlist</h1>
+        <p class="page-subtitle">Track, filter, and analyze real-time prices across Equities, Cryptocurrencies, and Commodities.</p>
+      </div>
+      <div style="display: flex; gap: 10px;">
+        <span style="font-size: 13px; color: var(--text-muted); align-self: center;">Status:</span>
+        <span class="badge-trend badge-up" style="padding: 6px 12px; font-size: 12px;">US Markets Open</span>
+      </div>
+    </div>
+
+    <!-- Market Highlights Bar -->
+    <div class="grid-4" style="margin-bottom: 24px;">
+      <div class="stats-summary-card">
+        <span class="stats-card-label">Top Performer</span>
+        <div class="stats-card-val" style="color: #00d09c;">NVDA +3.90%</div>
+        <div class="stats-card-sub">AI demand acceleration</div>
+      </div>
+      <div class="stats-summary-card">
+        <span class="stats-card-label">Volume Leader</span>
+        <div class="stats-card-val">TSLA 74.8M</div>
+        <div class="stats-card-sub">High institutional turnover</div>
+      </div>
+      <div class="stats-summary-card">
+        <span class="stats-card-label">Digital Assets Leader</span>
+        <div class="stats-card-val">BTC $67,450</div>
+        <div class="stats-card-sub trend-up">▲ +2.77% (24h)</div>
+      </div>
+      <div class="stats-summary-card">
+        <span class="stats-card-label">Safe Haven</span>
+        <div class="stats-card-val">GLD $223.10</div>
+        <div class="stats-card-sub trend-up">▲ +0.52% (Steady)</div>
+      </div>
+    </div>
+
+    <!-- Filter & Control Toolbar -->
+    <div class="stock-card" style="margin-bottom: 24px; padding: 16px 20px;">
+      <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 16px;">
+        
+        <!-- Category Filters -->
+        <div style="display: flex; gap: 8px; flex-wrap: wrap;" id="categoryFilterBtns">
+          <button class="btn-action-sm active" data-cat="all" onclick="filterCategory('all', this)">All Assets</button>
+          <button class="btn-action-sm" data-cat="tech" onclick="filterCategory('tech', this)">Technology & AI</button>
+          <button class="btn-action-sm" data-cat="consumer" onclick="filterCategory('consumer', this)">Consumer</button>
+          <button class="btn-action-sm" data-cat="finance" onclick="filterCategory('finance', this)">Banking & Finance</button>
+          <button class="btn-action-sm" data-cat="crypto" onclick="filterCategory('crypto', this)">Cryptocurrency</button>
+          <button class="btn-action-sm" data-cat="commodities" onclick="filterCategory('commodities', this)">Commodities</button>
+        </div>
+
+        <!-- Filter Search & Sort -->
+        <div style="display: flex; gap: 12px; align-items: center;">
+          <input type="text" id="screenerSearchInput" class="form-control" placeholder="Search ticker or name..." style="padding: 7px 12px; font-size: 13px; width: 200px;">
+          
+          <select id="screenerSortSelect" class="form-control" style="padding: 7px 12px; font-size: 13px; width: 150px;" onchange="handleSortChange(this.value)">
+            <option value="marketCap">Sort: Market Cap</option>
+            <option value="priceHigh">Price: High to Low</option>
+            <option value="priceLow">Price: Low to High</option>
+            <option value="changeHigh">Top Gainers</option>
+            <option value="changeLow">Top Losers</option>
+          </select>
+        </div>
+      </div>
+    </div>
+
+    <!-- Main Screener Table -->
+    <div class="stock-card" style="padding: 0; overflow: hidden;">
+      <div class="table-responsive">
+        <table class="stock-table">
+          <thead>
+            <tr>
+              <th style="width: 40px;">★</th>
+              <th>Asset / Symbol</th>
+              <th>Live Price</th>
+              <th>24h Change</th>
+              <th>52-Week Range</th>
+              <th>Market Cap</th>
+              <th>P/E Ratio</th>
+              <th>Volume</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody id="screenerTableBody">
+            <!-- Populated dynamically -->
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </main>
+
+  <!-- Footer -->
+  <footer class="main-footer">
+    <div class="footer-top-grid">
+      <div class="footer-brand">
+        <div class="brand-logo">
+          <div class="brand-icon">📈</div>
+          <div>Stack<span>Market</span></div>
+        </div>
+        <p>Institutional-grade market intelligence, advanced interactive charting, and real-time execution engine built for modern investors.</p>
+      </div>
+
+      <div class="footer-col">
+        <h4>Navigation</h4>
+        <ul class="footer-links">
+          <li><a href="index.html">Dashboard</a></li>
+          <li><a href="markets.html">Market Screener</a></li>
+          <li><a href="trade.html">Trading Terminal</a></li>
+          <li><a href="portfolio.html">Portfolio & Holdings</a></li>
+          <li><a href="news.html">News & Academy</a></li>
+        </ul>
+      </div>
+
+      <div class="footer-col">
+        <h4>Categories</h4>
+        <ul class="footer-links">
+          <li><a href="javascript:void(0)" onclick="filterCategory('tech')">Technology</a></li>
+          <li><a href="javascript:void(0)" onclick="filterCategory('crypto')">Cryptocurrency</a></li>
+          <li><a href="javascript:void(0)" onclick="filterCategory('finance')">Financials</a></li>
+          <li><a href="javascript:void(0)" onclick="filterCategory('commodities')">Commodities</a></li>
+        </ul>
+      </div>
+
+      <div class="footer-col">
+        <h4>Paper Trading</h4>
+        <ul class="footer-links">
+          <li><a href="portfolio.html">Simulated Account</a></li>
+          <li><a href="trade.html">Live Order Depth</a></li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="footer-bottom">
+      <div>© 2026 StackMarket Technologies LLC. All rights reserved.</div>
+      <div>Latency: <strong style="font-family: monospace;">18ms</strong></div>
+    </div>
+  </footer>
+
+  <script src="js/data.js"></script>
+  <script src="js/main.js"></script>
+  <script>
+    let activeCategory = "all";
+    let activeSort = "marketCap";
+    let searchQuery = "";
+
+    function parseMarketCap(capStr) {
+      if (!capStr || capStr === "-") return 0;
+      const num = parseFloat(capStr);
+      if (capStr.includes("T")) return num * 1e12;
+      if (capStr.includes("B")) return num * 1e9;
+      if (capStr.includes("M")) return num * 1e6;
+      return num;
+    }
+
+    function renderScreener() {
+      const tbody = document.getElementById("screenerTableBody");
+      if (!tbody) return;
+
+      const watchlist = marketStore.getWatchlist();
+
+      let filtered = MARKET_STOCKS.filter(stock => {
+        const matchesCategory = activeCategory === "all" || stock.category === activeCategory;
+        const matchesSearch = stock.symbol.toLowerCase().includes(searchQuery.toLowerCase()) || 
+                              stock.name.toLowerCase().includes(searchQuery.toLowerCase());
+        return matchesCategory && matchesSearch;
+      });
+
+      // Sorting
+      filtered.sort((a, b) => {
+        if (activeSort === "marketCap") return parseMarketCap(b.marketCap) - parseMarketCap(a.marketCap);
+        if (activeSort === "priceHigh") return b.price - a.price;
+        if (activeSort === "priceLow") return a.price - b.price;
+        if (activeSort === "changeHigh") return b.changePercent - a.changePercent;
+        if (activeSort === "changeLow") return a.changePercent - b.changePercent;
+        return 0;
+      });
+
+      if (filtered.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="9" style="text-align: center; padding: 32px; color: var(--text-muted);">No assets found matching the criteria.</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = filtered.map(stock => {
+        const isUp = stock.change >= 0;
+        const isWatched = watchlist.includes(stock.symbol);
+        
+        // Calculate 52w range percentage
+        const low = typeof stock.low52 === 'number' ? stock.low52 : stock.price * 0.7;
+        const high = typeof stock.high52 === 'number' ? stock.high52 : stock.price * 1.3;
+        const rangePercent = Math.min(100, Math.max(0, ((stock.price - low) / (high - low)) * 100));
+
+        return `
+          <tr>
+            <td style="text-align: center;">
+              <button onclick="toggleWatch('${stock.symbol}')" style="background:none; border:none; color: ${isWatched ? '#f59e0b' : 'var(--text-muted)'}; font-size: 16px;">
+                ${isWatched ? '★' : '☆'}
+              </button>
+            </td>
+            <td>
+              <div class="stock-asset-cell">
+                <div>
+                  <span class="symbol-badge">${stock.symbol}</span>
+                  <span class="company-subname">${stock.name}</span>
+                </div>
+              </div>
+            </td>
+            <td style="font-family: monospace; font-weight: 700; font-size: 15px;" data-symbol-price="${stock.symbol}">
+              $${stock.price.toFixed(2)}
+            </td>
+            <td>
+              <span class="badge-trend ${isUp ? 'badge-up' : 'badge-down'}">
+                ${isUp ? '▲ +' : '▼ '}${stock.change.toFixed(2)} (${stock.changePercent}%)
+              </span>
+            </td>
+            <td style="width: 160px;">
+              <div style="font-size: 11px; color: var(--text-muted); display: flex; justify-content: space-between; margin-bottom: 3px;">
+                <span>$${low}</span>
+                <span>$${high}</span>
+              </div>
+              <div style="height: 5px; background: var(--bg-secondary); border-radius: 99px; overflow: hidden; position: relative;">
+                <div style="width: ${rangePercent.toFixed(0)}%; height: 100%; background: var(--accent-cyan); border-radius: 99px;"></div>
+              </div>
+            </td>
+            <td style="font-family: monospace; font-weight: 600;">${stock.marketCap}</td>
+            <td style="font-family: monospace; color: var(--text-secondary);">${stock.peRatio}</td>
+            <td style="font-family: monospace; color: var(--text-secondary);">${stock.volume}</td>
+            <td>
+              <a href="trade.html?symbol=${stock.symbol}" class="btn-action-sm btn-action-trade">Trade</a>
+            </td>
+          </tr>
+        `;
+      }).join("");
+    }
+
+    function toggleWatch(symbol) {
+      const isWatched = marketStore.toggleWatchlist(symbol);
+      showToast(isWatched ? `Added ${symbol} to watchlist` : `Removed ${symbol} from watchlist`);
+      renderScreener();
+    }
+
+    function filterCategory(cat, btn) {
+      activeCategory = cat;
+      if (btn) {
+        document.querySelectorAll("#categoryFilterBtns .btn-action-sm").forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+      }
+      renderScreener();
+    }
+
+    function handleSortChange(sortVal) {
+      activeSort = sortVal;
+      renderScreener();
+    }
+
+    document.addEventListener("DOMContentLoaded", () => {
+      // Check url params
+      const urlParams = new URLSearchParams(window.location.search);
+      const catParam = urlParams.get("filter");
+      const searchParam = urlParams.get("search");
+
+      if (catParam) {
+        const btn = document.querySelector(`[data-cat="${catParam}"]`);
+        if (btn) filterCategory(catParam, btn);
+      }
+
+      if (searchParam) {
+        searchQuery = searchParam;
+        const inp = document.getElementById("screenerSearchInput");
+        if (inp) inp.value = searchParam;
+      }
+
+      const inp = document.getElementById("screenerSearchInput");
+      if (inp) {
+        inp.addEventListener("input", (e) => {
+          searchQuery = e.target.value.trim();
+          renderScreener();
+        });
+      }
+
+      renderScreener();
+    });
+  </script>
+</body>
+</html>

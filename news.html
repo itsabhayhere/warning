@@ -1,0 +1,435 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Market News, Insights & Academy | StackMarket</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+  <style>
+    .news-category-badge {
+      display: inline-block;
+      padding: 3px 8px;
+      border-radius: 4px;
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      background: rgba(14, 165, 233, 0.15);
+      color: #0ea5e9;
+      margin-bottom: 8px;
+    }
+    .news-card-title {
+      font-size: 17px;
+      font-weight: 700;
+      line-height: 1.4;
+      margin-bottom: 8px;
+      color: var(--text-primary);
+      transition: color 0.2s;
+    }
+    .news-card-title:hover {
+      color: var(--accent-cyan);
+    }
+    .calendar-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 12px 16px;
+      border-bottom: 1px solid var(--border-color);
+      font-size: 13px;
+    }
+    .calendar-row:last-child {
+      border-bottom: none;
+    }
+    .academy-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: var(--card-radius);
+      padding: 20px;
+      transition: all 0.2s;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+    .academy-card:hover {
+      border-color: var(--accent-cyan);
+      transform: translateY(-2px);
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Top Streaming Ticker -->
+  <div class="market-ticker-wrap">
+    <div class="ticker-status-badge"><span class="pulse-dot"></span> LIVE</div>
+    <div class="ticker-content" id="tickerScrollContent"></div>
+  </div>
+
+  <!-- Main Navigation Header -->
+  <header class="main-header">
+    <div style="display: flex; align-items: center; gap: 32px;">
+      <a href="index.html" class="brand-logo">
+        <div class="brand-icon">📈</div>
+        <div>Stack<span>Market</span></div>
+      </a>
+      <nav>
+        <ul class="nav-links">
+          <li><a href="index.html#dashboard" class="nav-link">Dashboard</a></li>
+          <li><a href="index.html#markets" class="nav-link">Markets</a></li>
+          <li><a href="index.html#terminal" class="nav-link">Terminal</a></li>
+          <li><a href="index.html#portfolio" class="nav-link">Portfolio</a></li>
+          <li><a href="index.html#news" class="nav-link active">News & Learn</a></li>
+        </ul>
+      </nav>
+    </div>
+
+    <div class="header-right">
+      <div class="search-box-wrap">
+        <span class="search-icon-pos">🔍</span>
+        <input type="text" id="globalSearchInput" class="search-input" placeholder="Search NVDA, AAPL, BTC...">
+      </div>
+      <button class="theme-toggle-btn" id="themeToggleBtn" title="Toggle Theme">☀️</button>
+      <div class="user-wallet-pill">
+        <span style="color: var(--text-muted); font-size: 11px;">BUYING POWER:</span>
+        <span class="wallet-amount" id="headerWalletBalance">$50,000.00</span>
+      </div>
+      <a href="trade.html" class="btn-header-cta">+ Trade Now</a>
+    </div>
+  </header>
+
+  <!-- Page Content -->
+  <main class="container">
+    <div class="page-header">
+      <h1 class="page-title">Financial Intelligence & Market Academy</h1>
+      <p class="page-subtitle">Breaking macroeconomic analysis, corporate earnings releases, and trading strategies.</p>
+    </div>
+
+    <!-- Featured News Hero -->
+    <div class="stock-card" style="margin-bottom: 28px; padding: 28px; background: linear-gradient(135deg, rgba(14, 165, 233, 0.08), rgba(22, 32, 50, 0.8));">
+      <div class="grid-2" style="align-items: center;">
+        <div>
+          <span class="news-category-badge" style="background: rgba(0, 208, 156, 0.15); color: #00d09c;">BREAKING ANALYSIS</span>
+          <h2 style="font-size: 26px; font-weight: 800; line-height: 1.3; margin-bottom: 12px;">
+            AI Infrastructure CapEx Surges Past $200B: How Semiconductor Giants Drive Index Highs
+          </h2>
+          <p style="color: var(--text-secondary); font-size: 14px; line-height: 1.6; margin-bottom: 16px;">
+            Hyper-scaler cloud providers reaffirm massive data center investments. With NVIDIA, Microsoft, and Alphabet expanding silicon capacity, market breadth is broadening into energy and utility providers.
+          </p>
+          <div style="display: flex; gap: 16px; font-size: 12px; color: var(--text-muted); align-items: center;">
+            <span>By StackMarket Research Team</span>
+            <span>•</span>
+            <span>12 mins ago</span>
+            <span>•</span>
+            <span>5 min read</span>
+            <a href="trade.html?symbol=NVDA" class="btn-action-sm btn-action-trade" style="margin-left: auto;">Trade NVDA</a>
+          </div>
+        </div>
+
+        <div style="background: var(--bg-secondary); border: 1px solid var(--border-color); border-radius: 12px; padding: 20px;">
+          <h4 style="font-size: 14px; font-weight: 700; margin-bottom: 12px; color: var(--text-primary);">Key Takeaways:</h4>
+          <ul style="color: var(--text-secondary); font-size: 13px; line-height: 1.6; padding-left: 18px; display: flex; flex-direction: column; gap: 8px;">
+            <li>Hardware margins remain resilient above 72% across tier-1 accelerator suppliers.</li>
+            <li>Power distribution and liquid cooling equipment suppliers see 40% order backlog growth.</li>
+            <li>Institutional sentiment indicator registers 74 (Elevated Greed), signaling momentum.</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+
+    <!-- Main News Grid & Economic Calendar -->
+    <div class="grid-2" style="margin-bottom: 36px;">
+      
+      <!-- News List -->
+      <div style="display: flex; flex-direction: column; gap: 16px;">
+        <h3 class="card-title" style="margin-bottom: 4px;">📰 Latest Headlines</h3>
+
+        <!-- Article 1 -->
+        <div class="stock-card">
+          <span class="news-category-badge">CENTRAL BANKS</span>
+          <a href="javascript:void(0)" class="news-card-title">Federal Reserve Signals Cautious Rate Trajectory Amid Cooling Inflation Metrics</a>
+          <p style="color: var(--text-secondary); font-size: 13px; line-height: 1.5; margin: 8px 0 12px;">
+            Policymakers emphasize data-dependency as core personal consumption expenditures (PCE) align with target forecasts.
+          </p>
+          <div style="display: flex; justify-content: space-between; font-size: 12px; color: var(--text-muted);">
+            <span>Macro Desk · 42 mins ago</span>
+            <span style="color: #00d09c;">Bullish for Equities</span>
+          </div>
+        </div>
+
+        <!-- Article 2 -->
+        <div class="stock-card">
+          <span class="news-category-badge" style="background: rgba(245, 158, 11, 0.15); color: #f59e0b;">EARNINGS WATCH</span>
+          <a href="javascript:void(0)" class="news-card-title">Tesla Accelerates Robotaxi Deployment and Full Self-Driving Version 13 Rollout</a>
+          <p style="color: var(--text-secondary); font-size: 13px; line-height: 1.5; margin: 8px 0 12px;">
+            Automaker highlights computational cluster scaling and commercial autonomous vehicle testing permits in western states.
+          </p>
+          <div style="display: flex; justify-content: space-between; font-size: 12px; color: var(--text-muted);">
+            <span>Automotive & Tech · 1 hour ago</span>
+            <a href="trade.html?symbol=TSLA" style="color: var(--accent-cyan); font-weight: 600;">Trade TSLA ➔</a>
+          </div>
+        </div>
+
+        <!-- Article 3 -->
+        <div class="stock-card">
+          <span class="news-category-badge" style="background: rgba(139, 92, 246, 0.15); color: #8b5cf6;">DIGITAL ASSETS</span>
+          <a href="javascript:void(0)" class="news-card-title">Bitcoin Consolidates Above $67,000 as Spot ETF Inflows Reach Weekly Highs</a>
+          <p style="color: var(--text-secondary); font-size: 13px; line-height: 1.5; margin: 8px 0 12px;">
+            Institutional custody wallets accumulate over 14,000 coins over a 5-day trading window, suppressing exchange supply.
+          </p>
+          <div style="display: flex; justify-content: space-between; font-size: 12px; color: var(--text-muted);">
+            <span>Crypto Markets · 2 hours ago</span>
+            <a href="trade.html?symbol=BTC/USD" style="color: var(--accent-cyan); font-weight: 600;">Trade BTC ➔</a>
+          </div>
+        </div>
+      </div>
+
+      <!-- Economic Calendar & Earnings Central -->
+      <div style="display: flex; flex-direction: column; gap: 20px;">
+        
+        <!-- Economic Calendar -->
+        <div class="stock-card" style="padding: 0; overflow: hidden;">
+          <div style="padding: 16px 20px; border-bottom: 1px solid var(--border-color); display: flex; justify-content: space-between; align-items: center;">
+            <h3 class="card-title">📅 Economic Calendar</h3>
+            <span style="font-size: 12px; color: var(--text-muted);">This Week</span>
+          </div>
+
+          <div class="calendar-row">
+            <div>
+              <strong style="color: var(--text-primary); display: block;">Consumer Price Index (CPI) YoY</strong>
+              <span style="font-size: 11px; color: var(--text-muted);">United States · Tuesday 08:30 EST</span>
+            </div>
+            <div style="text-align: right;">
+              <span style="font-family: monospace; font-weight: 700;">Forecast: 2.9%</span>
+              <span style="font-size: 11px; color: var(--text-muted); display: block;">Prior: 3.1%</span>
+            </div>
+          </div>
+
+          <div class="calendar-row">
+            <div>
+              <strong style="color: var(--text-primary); display: block;">FOMC Interest Rate Decision</strong>
+              <span style="font-size: 11px; color: var(--text-muted);">Federal Reserve · Wednesday 14:00 EST</span>
+            </div>
+            <div style="text-align: right;">
+              <span style="font-family: monospace; font-weight: 700; color: #0ea5e9;">Hold at 5.25%</span>
+              <span style="font-size: 11px; color: #00d09c; display: block;">92% Probability</span>
+            </div>
+          </div>
+
+          <div class="calendar-row">
+            <div>
+              <strong style="color: var(--text-primary); display: block;">Non-Farm Payrolls (NFP)</strong>
+              <span style="font-size: 11px; color: var(--text-muted);">US Labor Bureau · Friday 08:30 EST</span>
+            </div>
+            <div style="text-align: right;">
+              <span style="font-family: monospace; font-weight: 700;">Est: 175K</span>
+              <span style="font-size: 11px; color: var(--text-muted); display: block;">Prior: 206K</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Upcoming Earnings -->
+        <div class="stock-card" style="padding: 0; overflow: hidden;">
+          <div style="padding: 16px 20px; border-bottom: 1px solid var(--border-color); display: flex; justify-content: space-between; align-items: center;">
+            <h3 class="card-title">💼 Key Upcoming Earnings</h3>
+            <span style="font-size: 12px; color: var(--text-muted);">Q3/Q4 Reporting</span>
+          </div>
+
+          <div class="calendar-row">
+            <div style="display: flex; align-items: center; gap: 10px;">
+              <span class="symbol-badge">NVDA</span>
+              <span style="color: var(--text-secondary); font-size: 13px;">NVIDIA</span>
+            </div>
+            <div style="text-align: right;">
+              <span style="font-size: 12px; color: var(--text-muted);">After Close · Nov 26</span>
+              <span style="font-family: monospace; font-size: 12px; color: #00d09c; display: block;">Est EPS: $0.74</span>
+            </div>
+          </div>
+
+          <div class="calendar-row">
+            <div style="display: flex; align-items: center; gap: 10px;">
+              <span class="symbol-badge">AAPL</span>
+              <span style="color: var(--text-secondary); font-size: 13px;">Apple</span>
+            </div>
+            <div style="text-align: right;">
+              <span style="font-size: 12px; color: var(--text-muted);">After Close · Dec 04</span>
+              <span style="font-family: monospace; font-size: 12px; color: #00d09c; display: block;">Est EPS: $1.58</span>
+            </div>
+          </div>
+        </div>
+
+      </div>
+
+    </div>
+
+    <!-- StackMarket Academy -->
+    <div style="margin-top: 10px;">
+      <div style="margin-bottom: 20px;">
+        <h2 style="font-size: 22px; font-weight: 800;">🎓 StackMarket Investor Academy</h2>
+        <p style="color: var(--text-secondary); font-size: 14px;">Master technical indicators, valuation ratios, and portfolio risk management.</p>
+      </div>
+
+      <div class="grid-3">
+        <div class="academy-card">
+          <div>
+            <div style="font-size: 28px; margin-bottom: 10px;">🕯️</div>
+            <h4 style="font-size: 16px; font-weight: 700; margin-bottom: 8px;">Mastering Candlestick Patterns</h4>
+            <p style="color: var(--text-secondary); font-size: 13px; line-height: 1.5; margin-bottom: 16px;">
+              Learn how wicks, bodies, hammers, and engulfing bars reflect buyer and seller pressure at critical support & resistance zones.
+            </p>
+          </div>
+          <button class="btn-action-sm" onclick="showAcademyModal('candlesticks')">Read Guide (4 min) ➔</button>
+        </div>
+
+        <div class="academy-card">
+          <div>
+            <div style="font-size: 28px; margin-bottom: 10px;">📊</div>
+            <h4 style="font-size: 16px; font-weight: 700; margin-bottom: 8px;">Valuation Ratios: P/E & Beta</h4>
+            <p style="color: var(--text-secondary); font-size: 13px; line-height: 1.5; margin-bottom: 16px;">
+              Demystify Price-to-Earnings ratios, growth multipliers, and measuring asset volatility against the broader S&P 500 index.
+            </p>
+          </div>
+          <button class="btn-action-sm" onclick="showAcademyModal('valuation')">Read Guide (5 min) ➔</button>
+        </div>
+
+        <div class="academy-card">
+          <div>
+            <div style="font-size: 28px; margin-bottom: 10px;">🛡️</div>
+            <h4 style="font-size: 16px; font-weight: 700; margin-bottom: 8px;">Capital Preservation & Stop-Loss</h4>
+            <p style="color: var(--text-secondary); font-size: 13px; line-height: 1.5; margin-bottom: 16px;">
+              Why professional traders never risk more than 1-2% of total equity on any single trade, and how to size positions automatically.
+            </p>
+          </div>
+          <button class="btn-action-sm" onclick="showAcademyModal('risk')">Read Guide (6 min) ➔</button>
+        </div>
+      </div>
+    </div>
+
+  </main>
+
+  <!-- Interactive Educational Modal -->
+  <div class="modal-backdrop" id="academyModal">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h3 id="academyModalTitle" style="font-size: 18px; font-weight: 800;">Guide Title</h3>
+        <button class="modal-close-btn" onclick="closeAcademyModal()">✕</button>
+      </div>
+      <div id="academyModalBody" style="color: var(--text-secondary); font-size: 14px; line-height: 1.6; max-height: 400px; overflow-y: auto;">
+      </div>
+      <div style="margin-top: 20px; text-align: right;">
+        <button class="btn-header-cta" onclick="closeAcademyModal()">Got It, Thanks!</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Footer -->
+  <footer class="main-footer">
+    <div class="footer-top-grid">
+      <div class="footer-brand">
+        <div class="brand-logo">
+          <div class="brand-icon">📈</div>
+          <div>Stack<span>Market</span></div>
+        </div>
+        <p>Institutional-grade market intelligence, advanced interactive charting, and real-time execution engine built for modern investors.</p>
+      </div>
+
+      <div class="footer-col">
+        <h4>Navigation</h4>
+        <ul class="footer-links">
+          <li><a href="index.html">Dashboard</a></li>
+          <li><a href="markets.html">Market Screener</a></li>
+          <li><a href="trade.html">Trading Terminal</a></li>
+          <li><a href="portfolio.html">Portfolio & Holdings</a></li>
+          <li><a href="news.html">News & Academy</a></li>
+        </ul>
+      </div>
+
+      <div class="footer-col">
+        <h4>Academy Topics</h4>
+        <ul class="footer-links">
+          <li><a href="javascript:void(0)" onclick="showAcademyModal('candlesticks')">Technical Analysis</a></li>
+          <li><a href="javascript:void(0)" onclick="showAcademyModal('valuation')">Fundamental Analysis</a></li>
+          <li><a href="javascript:void(0)" onclick="showAcademyModal('risk')">Risk Management</a></li>
+        </ul>
+      </div>
+
+      <div class="footer-col">
+        <h4>Disclaimers</h4>
+        <p style="font-size: 12px; line-height: 1.5; color: var(--text-muted);">
+          Content provided for informational and educational purposes only. Not investment advice.
+        </p>
+      </div>
+    </div>
+
+    <div class="footer-bottom">
+      <div>© 2026 StackMarket Technologies LLC. All rights reserved.</div>
+      <div>Latency: <strong style="font-family: monospace;">18ms</strong></div>
+    </div>
+  </footer>
+
+  <script src="js/data.js"></script>
+  <script src="js/main.js"></script>
+  <script>
+    const ACADEMY_GUIDES = {
+      candlesticks: {
+        title: "🕯️ Mastering Candlestick Analysis",
+        content: `
+          <p><strong>1. What is a Japanese Candlestick?</strong></p>
+          <p>A candlestick displays four key prices for any given timeframe: Open, High, Low, and Close (OHLC). When Close > Open, the body is green (bullish). When Close < Open, the body is red (bearish).</p>
+          <br>
+          <p><strong>2. Interpreting Wicks (Shadows):</strong></p>
+          <p>Long lower wicks suggest buyers stepped in aggressively to reject lower prices (support). Long upper wicks indicate profit-taking or aggressive short selling at highs.</p>
+          <br>
+          <p><strong>3. Practical Application:</strong></p>
+          <p>Always seek confirmation: never enter based on a single candlestick in isolation. Combine candlestick formations with support/resistance levels and volume expansion.</p>
+        `
+      },
+      valuation: {
+        title: "📊 Valuation Ratios & Fundamentals",
+        content: `
+          <p><strong>1. Price-to-Earnings (P/E) Ratio:</strong></p>
+          <p>The P/E ratio is calculated by dividing current market price by earnings per share (EPS). High P/E companies (like NVDA at 64x) trade at a premium due to high expected future earnings growth.</p>
+          <br>
+          <p><strong>2. Understanding Beta:</strong></p>
+          <p>Beta measures a stock's volatility relative to the benchmark index (S&P 500 = 1.0). A Beta of 1.4 means the stock typically moves 40% more than the broader market.</p>
+          <br>
+          <p><strong>3. Market Capitalization:</strong></p>
+          <p>Mega-cap companies (>$200B) generally provide more stable balance sheets, whereas small-caps carry higher upside but larger drawdown risk.</p>
+        `
+      },
+      risk: {
+        title: "🛡️ Capital Preservation & Risk Management",
+        content: `
+          <p><strong>1. The 1% - 2% Golden Rule:</strong></p>
+          <p>Never risk losing more than 1% to 2% of your total account equity on any individual trade. On a $50,000 portfolio, your maximum risk on a single trade should be $500 - $1,000.</p>
+          <br>
+          <p><strong>2. Calculating Position Size:</strong></p>
+          <p>Position Size = (Account Risk Amount) / (Entry Price - Stop Loss Price). This ensures you honor your risk limits regardless of market volatility.</p>
+          <br>
+          <p><strong>3. Diversification:</strong></p>
+          <p>Spreading capital across uncorrelated asset classes (equities, digital assets, commodities) minimizes drawdown when specific sectors encounter headwind.</p>
+        `
+      }
+    };
+
+    function showAcademyModal(type) {
+      const guide = ACADEMY_GUIDES[type];
+      if (!guide) return;
+      document.getElementById("academyModalTitle").textContent = guide.title;
+      document.getElementById("academyModalBody").innerHTML = guide.content;
+      document.getElementById("academyModal").classList.add("open");
+    }
+
+    function closeAcademyModal() {
+      document.getElementById("academyModal").classList.remove("open");
+    }
+
+    document.getElementById("academyModal").addEventListener("click", (e) => {
+      if (e.target.id === "academyModal") {
+        closeAcademyModal();
+      }
+    });
+  </script>
+</body>
+</html>
